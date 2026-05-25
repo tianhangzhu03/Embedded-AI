@@ -1,0 +1,399 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{titlesec}
+
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{Heiti SC}
+\setCJKmonofont{STSong}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue
+}
+
+\setlist[itemize]{leftmargin=1.8em}
+\setlist[enumerate]{leftmargin=2.2em}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{1.5em}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+
+\title{\textbf{综述写作大纲}\\
+\large 面向可穿戴 AI 的唤醒词与关键词检测：\\
+极低功耗条件下的个性化、拒识与持续自适应}
+\author{Tianhang Zhu}
+\date{May 2026}
+
+\begin{document}
+\maketitle
+
+\section*{文档目的}
+
+这份大纲不是最终综述的摘要，而是一个可直接用于写作的结构蓝图。它的目标有三个：第一，把整篇综述的中心论点固定下来，避免后续阅读中不断扩题；第二，把每一章要回答的问题、应当承担的叙事功能和对应核心文献对应起来；第三，让你在接下来三周里可以按照“先搭结构，再补证据”的方式推进，而不是被文献数量牵着走。
+
+这篇综述最值得坚持的一条主线是：\textbf{在可穿戴 AI 中，唤醒词与关键词检测不只是一个小型语音识别任务，而是一个决定何时调用更大模型、何时消耗更多电量、何时暴露更多隐私风险的守门系统。} 只要这条主线不丢，后面的个性化、拒识和部署后适应就不会散掉。
+
+\section{建议的整篇结构}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} X}
+\toprule
+章节 & 本章角色 & 需要回答的问题 & 核心文献起点 \\
+\midrule
+引言与问题设定 & 建立综述主张 & 为什么 wake-word 是 embedded AI 的守门层，而不是语音前端细节 & Gruenstein 2017, Rybakov 2020, Google Assistant contextual KWS \\
+\addlinespace
+低功耗 always-on 流水线 & 解释部署基础 & 一个真正能落地的端侧唤醒系统如何在流式、低功耗、低时延条件下工作 & Hello Edge, End-to-End Streaming KWS, BC-ResNet \\
+\addlinespace
+鲁棒性与拒识 & 解释真实世界为什么难 & 系统为什么会误触发，为什么 FAR 和开放集问题是产品级痛点 & Trainable Frontend, Hotword Cleaner, FAR dataset \\
+\addlinespace
+个性化与 user-defined KWS & 解释“personal AI”为什么需要可定制入口 & 固定唤醒词为什么不够，少样本或开放词组定制如何实现 & Query-by-Example, Few-Shot KWS, Metric Learning, PhonMatchNet \\
+\addlinespace
+部署后适应 & 解释模型为什么上线后还要继续变 & 在噪声、用户和设备条件变化后，系统如何以极低成本继续适应 & Federated KWS, On-device Domain Adaptation, Self-Learning KWS \\
+\addlinespace
+评测缺口与未来方向 & 提出自己的判断 & 当前文献在哪些问题上评测不足，未来最值得看的方向是什么 & Speech Commands, FAR dataset, extreme-edge adaptation papers \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{引言与问题设定}
+
+\subsection{本章目标}
+
+这一章的任务不是列举应用场景，而是把整篇综述的研究问题写得足够具体。建议你在引言里尽快完成三个动作：先指出可穿戴 AI 正从“能不能本地运行模型”转向“能不能持续、可靠、低功耗地交互”；再说明大模型能力增强并没有让语音前端变得次要，反而提高了触发层的价值；最后把问题收缩成一个明确表述：\textbf{一个可穿戴助手如何在极低功耗预算下，持续监听、低误触发地工作，并在用户和环境发生变化后继续保持可用。}
+
+\subsection{建议展开顺序}
+
+\begin{enumerate}
+  \item 从可穿戴 AI 和 ambient AI 的现实背景切入，但不要把引言写成产品盘点。
+  \item 明确区分下游 assistant 与上游 wake-word front end。前者决定“能做什么”，后者决定“什么时候做、是否值得做”。
+  \item 说明为什么这是 embedded AI 问题：它同时受功耗、时延、内存、隐私、鲁棒性和用户体验约束。
+  \item 给出本文的四条主线：低功耗流水线、鲁棒性与拒识、个性化、部署后适应。
+  \item 明确不展开的范围，例如泛化 ASR、大模型推理优化、纯云端唤醒等。
+\end{enumerate}
+
+\subsection{本章建议保留的核心文献}
+
+\begin{itemize}
+  \item Gruenstein et al., \emph{A Cascade Architecture for Keyword Spotting on Mobile Devices}, NeurIPS 2017.
+  \item Rybakov et al., \emph{Streaming Keyword Spotting on Mobile Devices}, Interspeech 2020.
+  \item Michaely et al., \emph{Keyword Spotting for Google Assistant Using Contextual Speech Recognition}, ASRU 2017.
+\end{itemize}
+
+\subsection{这一章最重要的写法提醒}
+
+不要把引言写成“最近 wearable AI 很火，所以 KWS 也很重要”。更好的逻辑是：\textbf{越是能力强、代价高的下游 assistant，越需要一个保守而聪明的触发层。} 这样你的综述从一开始就是有系统论点的。
+
+\section{任务定义与评测维度}
+
+\subsection{本章目标}
+
+这一章负责建立整篇综述的共同语言。后面每一章都要回到这里定义的任务和指标，否则很容易变成模型拼盘。
+
+\subsection{建议拆成四个小节}
+
+\subsubsection{2.1 任务类型}
+
+建议至少区分四类任务：
+
+\begin{itemize}
+  \item 固定唤醒词检测：例如预置 hotword 的 always-on 触发。
+  \item 小词表关键词检测：词汇有限，但不一定只有一个唤醒词。
+  \item user-defined keyword spotting：由用户自定义词或短语。
+  \item flexible / open-vocabulary keyword spotting：允许文本或少量样本注册，更强调可扩展性。
+\end{itemize}
+
+\subsubsection{2.2 部署位置与系统栈}
+
+建议画一个系统图，把麦克风、DSP / VAD、轻量 KWS、第二阶段验证、下游 assistant 画在同一条链路上。你后面的所有章节都可以映射回这条链路。
+
+\subsubsection{2.3 评测指标}
+
+这里不能只写 accuracy。至少要明确以下指标：
+
+\begin{itemize}
+  \item False Accept / False Reject
+  \item Streaming latency
+  \item 功耗、峰值内存、模型大小
+  \item 注册成本或样本需求
+  \item 适应开销：更新时间、是否需要标签、是否需要云端参与
+\end{itemize}
+
+\subsubsection{2.4 当前评测的结构性问题}
+
+你可以在这里先埋一个后文会反复回来的判断：\textbf{大量 KWS 工作在标准数据集上比较模型，但对真实长音频、误触发代价、持续在线功耗和部署后漂移的关注仍然不足。}
+
+\subsection{本章建议保留的核心文献}
+
+\begin{itemize}
+  \item Warden, \emph{Speech Commands}, arXiv 2018.
+  \item Hello Edge, arXiv 2017.
+  \item Sanchez Deutsch et al., \emph{A Real-World Dataset for Benchmarking False Alarm Rate in Keyword Spotting}, 2023.
+\end{itemize}
+
+\section{低功耗 Always-On 流水线}
+
+\subsection{本章目标}
+
+这一章的作用是告诉读者，一个真实部署的唤醒系统不是“丢一段音频给模型”这么简单，而是一个在流式计算、功耗预算和多级决策之间权衡的系统。
+
+\subsection{建议拆成四个小节}
+
+\subsubsection{3.1 从单模型分类到系统流水线}
+
+先说明为何可穿戴设备往往不会只依赖一个模型，而是会采用前端预筛选加后端精判别的多阶段结构。这里可以把 cascade architecture 作为主线。
+
+\subsubsection{3.2 流式推理与端侧约束}
+
+这一节重点写 streaming。核心问题包括：
+
+\begin{itemize}
+  \item 连续输入如何分帧和缓存
+  \item 流式模型与非流式模型的差别
+  \item latency, memory, and wake-up delay 的权衡
+\end{itemize}
+
+\subsubsection{3.3 小模型路线与高效架构}
+
+这里可以用 DS-CNN, TDNN, BC-ResNet, RNN 等路线来写一段简短的结构比较，但重点不是列架构，而是说明这些设计如何服务 always-on 部署。
+
+\subsubsection{3.4 从 mobile 到 MCU，再到 ultra-low-power sensor}
+
+你可以在这里写出一个很重要的分层观点：同样叫“端侧”，手机、耳机 SoC、MCU 和 ultra-low-power audio sensor 面临的是不同级别的资源约束，因此高效方法的有效性也不能直接照搬。
+
+\subsection{本章建议保留的核心文献}
+
+\begin{itemize}
+  \item Gruenstein et al., 2017.
+  \item Alvarez and Park, \emph{End-to-End Streaming Keyword Spotting}, 2019.
+  \item Rybakov et al., 2020.
+  \item Kim et al., \emph{Broadcasted Residual Learning for Efficient Keyword Spotting}, 2021.
+  \item Hardy and Badets, \emph{An Ultra-low Power RNN Classifier for Always-On Voice Wake-Up Detection}, 2021.
+\end{itemize}
+
+\subsection{本章的核心论点}
+
+建议把这一章写成一句话：\textbf{唤醒词检测的效率问题本质上不是“选一个最小模型”，而是“在持续在线的条件下设计整个触发流水线”。}
+
+\section{鲁棒性、拒识与误触发控制}
+
+\subsection{本章目标}
+
+这一章是整篇综述最容易写出你自己判断的地方。因为对可穿戴 AI 来说，用户最直接感受到的失败往往不是 top-1 accuracy 不够，而是漏唤醒、乱唤醒和在嘈杂环境下行为失控。
+
+\subsection{建议拆成四个小节}
+
+\subsubsection{4.1 误触发从哪里来}
+
+建议把误触发来源明确拆开：
+
+\begin{itemize}
+  \item 背景噪声
+  \item 远场与混响
+  \item 背景说话人与电视语音
+  \item 多说话人重叠
+  \item 词表外但声学上相似的输入
+\end{itemize}
+
+\subsubsection{4.2 声学前端与多通道鲁棒性}
+
+这里写前端增强、降噪、远场建模、多麦克风处理。重点是解释为什么鲁棒性不仅来自分类器训练，也来自信号链设计。
+
+\subsubsection{4.3 Contextual rejection 与二阶段判别}
+
+这是非常值得突出的一节。你可以把它写成一个“系统级补救机制”：当 always-on 模块只负责高召回时，后续上下文模块或更强模型可以帮助抑制误触发。
+
+\subsubsection{4.4 开放集问题与真实 FAR 评测}
+
+这一节的观点可以更锋利一些：\textbf{如果评测不包含长音频、真实误触发场景和开放集输入，那么很多 KWS 结果并不能充分代表部署表现。}
+
+\subsection{本章建议保留的核心文献}
+
+\begin{itemize}
+  \item Wang et al., \emph{Trainable Frontend for Robust and Far-Field Keyword Spotting}, 2017.
+  \item Michaely et al., 2017.
+  \item Huang et al., \emph{Hotword Cleaner}, 2019.
+  \item Wu et al., \emph{Small Footprint Multi-channel Keyword Spotting}, 2020.
+  \item Lopez-Espejo et al., \emph{A Novel Loss Function and Training Strategy for Noise-Robust Keyword Spotting}, 2021.
+  \item Sanchez Deutsch et al., 2023.
+\end{itemize}
+
+\subsection{本章的核心论点}
+
+建议你把这一章总结成一句很清楚的话：\textbf{对可穿戴助手而言，拒识不是附加功能，而是 always-on 交互能否成立的前提。}
+
+\section{个性化与 User-Defined Keyword Spotting}
+
+\subsection{本章目标}
+
+这一章回答的是“为什么 personal AI 需要 personalized wake word”。如果所有设备都只能依赖一组固定唤醒词，那么“personal”更多只是下游 assistant 的属性，而不是交互入口的属性。
+
+\subsection{建议拆成五个小节}
+
+\subsubsection{5.1 为什么固定唤醒词不够}
+
+可以从两个角度进入：第一，固定唤醒词限制用户习惯和场景适配；第二，不同用户、口音和说话风格本身就会带来可观差异。
+
+\subsubsection{5.2 Few-shot personalization}
+
+这里重点写少量注册样本如何支持个体化适配，尤其要讨论样本量、注册流程和端侧可行性。
+
+\subsubsection{5.3 Query-by-example 与 metric learning}
+
+这一节适合说明用户定义关键词如何从闭集分类扩展到“给几个例子就能用”的检索或匹配问题。
+
+\subsubsection{5.4 Zero-shot / text-guided / flexible keyword spotting}
+
+这部分可以作为更前沿的延伸，展示从纯语音注册到文本-语音联合建模的趋势。
+
+\subsubsection{5.5 个性化与拒识之间的张力}
+
+这一小节建议你专门保留。因为 personalized system 往往更容易受少样本过拟合、开放集混淆和用户外语音干扰影响。也就是说，个性化不是免费提升，它会把拒识问题推得更突出。
+
+\subsection{本章建议保留的核心文献}
+
+\begin{itemize}
+  \item Kim et al., \emph{Query-by-Example On-Device Keyword Spotting}, 2019.
+  \item Mazumder et al., \emph{Few-Shot Keyword Spotting in Any Language}, 2021.
+  \item Jung et al., \emph{Metric Learning for User-Defined Keyword Spotting}, 2023.
+  \item Rusci and Tuytelaars, \emph{Few-Shot Open-Set Learning for On-Device Customization of Keyword Spotting Systems}, 2023.
+  \item Lee and Cho, \emph{PhonMatchNet}, 2023.
+  \item Nishu et al., \emph{Flexible Keyword Spotting based on Homogeneous Audio-Text Embedding}, 2023.
+\end{itemize}
+
+\subsection{本章的核心论点}
+
+建议把这章写成：\textbf{从固定唤醒词走向个性化和 user-defined KWS，不只是提升灵活性，也在重新定义触发系统的任务边界。}
+
+\section{部署后适应与持续学习}
+
+\subsection{本章目标}
+
+这一章回答“模型上线以后为什么还需要继续变化”。相比前一章强调注册时的个性化，这一章更强调在真实使用中不断出现的声学漂移、设备差异和用户行为变化。
+
+\subsection{建议拆成五个小节}
+
+\subsubsection{6.1 为什么部署后会漂移}
+
+可以把漂移来源分成三类：环境变化、用户变化、设备变化。这样后面的 adaptation 文献会更好放进去。
+
+\subsubsection{6.2 Federated 或端侧学习作为起点}
+
+这一节不用写得太大，只需要说明社区最早如何开始处理 non-IID 用户数据和部署后更新的问题。
+
+\subsubsection{6.3 面向极低功耗设备的 domain adaptation}
+
+这部分是本章的中心，重点写为什么通用 domain adaptation 方案很难直接落到 extreme-edge KWS 上，以及近两年的工作如何收缩更新开销。
+
+\subsubsection{6.4 Self-learning 与弱监督自适应}
+
+这是非常有趣的一节。你可以强调：一旦没有稳定标签，部署后适应的价值和风险会同时上升。
+
+\subsubsection{6.5 什么时候不应该继续适应}
+
+这一节很值得写，因为它能体现你的判断。持续学习并不总是好事，错误累积、确认偏差、功耗上升和误适应都可能让系统变差。你可以把它作为对未来研究的一个关键约束。
+
+\subsection{本章建议保留的核心文献}
+
+\begin{itemize}
+  \item Shah et al., \emph{Training Keyword Spotting Models on Non-IID Data with Federated Learning}, 2020.
+  \item Cioflan et al., \emph{Towards On-device Domain Adaptation for Noise-Robust Keyword Spotting}, 2022.
+  \item Cioflan et al., \emph{On-Device Domain Learning for Keyword Spotting on Low-Power Extreme Edge Embedded Systems}, 2024.
+  \item Cioflan et al., \emph{Boosting Keyword Spotting Through On-Device Learnable User Speech Characteristics}, 2024.
+  \item Rusci et al., \emph{Self-Learning for Personalized Keyword Spotting on Ultra-Low-Power Audio Sensors}, 2024.
+\end{itemize}
+
+\subsection{本章的核心论点}
+
+建议落成一句话：\textbf{部署后适应是 wearable KWS 走向长期可用的关键一步，但它不能只追求更会学，还必须追求学得稳、学得值。}
+
+\section{评测缺口、开放问题与未来方向}
+
+\subsection{本章目标}
+
+这一章不是简单列 future work，而是把前面几章共同暴露出的评测缺口收束成你自己的判断。
+
+\subsection{建议拆成四个小节}
+
+\subsubsection{7.1 现有基准还缺什么}
+
+建议明确指出几类常见缺口：
+
+\begin{itemize}
+  \item 长音频与真实 FAR 评测不足
+  \item user-defined / personalized KWS 的统一 benchmark 不足
+  \item 功耗、内存与 streaming latency 往往没有与准确率一起系统报告
+  \item 部署后自适应缺乏长期稳定性和误适应评测
+\end{itemize}
+
+\subsubsection{7.2 从单模态触发走向多模态守门}
+
+这可以作为未来方向之一。对于 AI 眼镜和可穿戴助手，唤醒很可能不再只是声学问题，还可能与视觉、姿态、上下文甚至设备状态结合。
+
+\subsubsection{7.3 从“持续监听”走向“条件触发”}
+
+这是你很适合提出的一个判断：未来的节能方向不一定只是更小模型，也可能是更聪明的触发策略，例如分层唤醒、上下文预筛选、事件驱动更新。
+
+\subsubsection{7.4 从 personalization 到 trustworthy adaptation}
+
+把个性化与部署后适应重新放到“可信”框架下。未来真正有价值的问题不是模型会不会变，而是它能否在变化中维持低误触、低功耗和用户可控性。
+
+\subsection{这一章最值得写出的结论}
+
+建议你把整篇综述最后收束成这样一个观点：\textbf{可穿戴 AI 的下一步不只是把更大的模型搬到设备上，而是把触发层做成一个低成本、低误触、可个性化、且能够谨慎适应现实变化的守门系统。}
+
+\section{建议图表清单}
+
+为了让综述更像一篇完整 survey，而不是长篇文献综述，建议至少准备以下图表：
+
+\begin{enumerate}
+  \item 一张系统总图：麦克风到下游 assistant 的 always-on 触发流水线。
+  \item 一张 taxonomy 图：固定唤醒词、小词表 KWS、user-defined KWS、flexible KWS 的关系。
+  \item 一张对比表：核心 paper 的设备约束、模型类型、是否支持个性化、是否考虑拒识、是否支持部署后适应。
+  \item 一张评测表：各文献使用的数据集、是否报告 FAR、是否报告功耗、是否有真实长音频评测。
+  \item 一张趋势图：从 mobile KWS 到 ultra-low-power personalized KWS 的研究演进。
+\end{enumerate}
+
+\section{建议篇幅分配}
+
+如果你最后写成一篇标准课程综述，比较稳妥的比例可以是：
+
+\begin{itemize}
+  \item 引言与问题设定：10\%--15\%
+  \item 任务定义与评测维度：10\%
+  \item 低功耗流水线：20\%
+  \item 鲁棒性与拒识：20\%
+  \item 个性化与 user-defined KWS：20\%
+  \item 部署后适应：15\%
+  \item 讨论与未来方向：10\%
+\end{itemize}
+
+这个分配的意义在于把你最想讲的三个问题放在正文中段，而不是让引言和背景吃掉太多篇幅。
+
+\section{最小可行写作版本}
+
+如果后面时间紧，不要试图把每一条支线都写得一样深。一个足够强的最小版本应该做到：
+
+\begin{itemize}
+  \item 用一章讲清楚 low-power always-on 流水线为什么是系统问题；
+  \item 用一章讲清楚 false trigger 与 rejection 为什么是 wearable AI 的核心痛点；
+  \item 用一章讲清楚个性化和 user-defined KWS 如何改变任务边界；
+  \item 用一章讲清楚部署后适应为什么既必要又危险。
+\end{itemize}
+
+只要这四章写扎实，即使 future directions 写得相对保守，这篇综述仍然会有比较强的完成度。
+
+\end{document}
