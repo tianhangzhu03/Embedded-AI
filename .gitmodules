@@ -1,3 +1,0 @@
-[submodule "tmp/pb-llm-repo"]
-	path = tmp/pb-llm-repo
-	url = https://github.com/hahnyuan/PB-LLM
